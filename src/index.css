@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-crest: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", "Noto Sans Ethiopic", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --color-champagne-gold: #D4AF37;
+  --color-amber-gold: #E8C980;
+  --color-deep-gold: #B58922;
+  --color-obsidian: #0F1012;
+  --color-surface: #16181D;
+  --color-surface-elevated: #1E2027;
+}
+
+:root {
+  --pinna-accent: #D4AF37;
+  --pinna-accent-light: #E8C980;
+  --pinna-accent-deep: #B58922;
+  --pinna-accent-contrast: #0F1012;
+  --pinna-accent-soft: rgba(212, 175, 55, 0.14);
+  --pinna-accent-border: rgba(212, 175, 55, 0.34);
+  --pinna-gold-gradient: linear-gradient(135deg, #F0D693 0%, #D4AF37 52%, #B58922 100%);
+}
+
+.pinna-glass {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.pinna-gold-btn {
+  background-image: var(--pinna-gold-gradient);
+  color: #0F1012;
+}
+
+.pinna-gold-text {
+  background-image: linear-gradient(135deg, #F3DFA4 0%, #D4AF37 55%, #C4962A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-y: contain;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  .pinna-course-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 2.5%,
+      black 97.5%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 2.5%,
+      black 97.5%,
+      transparent 100%
+    );
+  }
+
+  .font-crest {
+    font-family: var(--font-crest);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pinna-dotted-leader {
+    background-image: radial-gradient(circle, currentColor 0.85px, transparent 1.15px);
+    background-position: left bottom 4px;
+    background-size: 6px 2px;
+    background-repeat: repeat-x;
+  }
+
+  .pinna-diamond-band {
+    background-image:
+      linear-gradient(135deg, rgba(212, 175, 55, 0.28) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(212, 175, 55, 0.28) 25%, transparent 25%),
+      linear-gradient(45deg, rgba(212, 175, 55, 0.16) 25%, transparent 25%),
+      linear-gradient(315deg, rgba(212, 175, 55, 0.16) 25%, transparent 25%);
+    background-position: 8px 0, 8px 0, 0 0, 0 0;
+    background-size: 16px 16px;
+    background-repeat: repeat-x;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pinna-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pinna-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pinna-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-pinna-in {
+  animation: pinna-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-sheet-up {
+  animation: pinna-sheet-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drawer-mobile {
+  animation: pinna-sheet-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 768px) {
+  .animate-drawer-mobile {
+    animation: pinna-slide-right 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

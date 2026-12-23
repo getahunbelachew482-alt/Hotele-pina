@@ -1,0 +1,6 @@
+{
+  "name": "Pinna International Hotel — Digital Menu",
+  "description": "Luxury mobile-first digital dining menu for Pinna International Hotel in Hawassa, Ethiopia, featuring English, Amharic, and Sidamu Afoo translations, Day/Night mode, guest order list, and manager admin mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

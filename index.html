@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" class="dark" style="background-color:#0F1012;color:#F7F8FA;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Hotel Pinna — Digital Menu | ሆቴል ፒና</title>
+    <meta
+      name="description"
+      content="Luxury mobile-first digital dining menu for Pinna International Hotel in Hawassa, Ethiopia, featuring English, Amharic, and Sidamu Afoo translations, exact VAT-inclusive prices, Day/Night mode, guest order list, and manager admin mode."
+    />
+    <meta property="og:title" content="Hotel Pinna — Digital Menu | ሆቴል ፒና" />
+    <meta
+      property="og:description"
+      content="Fine Dining & Hospitality in Hawassa, Ethiopia. Explore official Hotel Pinna menu items and exact 15% VAT-inclusive ETB prices in English, Amharic, and Sidamu Afoo."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#F8F5EE" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('pinna_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.backgroundColor = '#F8F5EE';
+            document.documentElement.style.color = '#1C1917';
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.backgroundColor = '#0F1012';
+            document.documentElement.style.color = '#F7F8FA';
+          }
+        } catch (e) {}
+
+        function showBootError(msg) {
+          var el = document.getElementById('pinna-boot-msg');
+          if (el) {
+            el.textContent = String(msg || 'Unknown error');
+            el.style.color = '#F0A8A8';
+            el.style.display = 'block';
+          }
+          var title = document.getElementById('pinna-boot-title');
+          if (title) {
+            title.textContent = 'Hotel Pinna · ስህተት';
+          }
+        }
+
+        window.addEventListener('error', function (ev) {
+          if (ev && ev.message) {
+            showBootError(ev.message + (ev.filename ? ' (' + ev.filename.split('/').pop() + ':' + ev.lineno + ')' : ''));
+          }
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (ev && ev.reason) {
+            showBootError(ev.reason.message || String(ev.reason));
+          }
+        });
+        document.addEventListener('gesturestart', function (ev) {
+          ev.preventDefault();
+        });
+        document.addEventListener('gesturechange', function (ev) {
+          ev.preventDefault();
+        });
+      })();
+    </script>
+  </head>
+  <body style="margin:0;background-color:#0F1012;color:#F7F8FA;" class="bg-[#F8F5EE] text-[#1C1917] dark:bg-[#0F1012] dark:text-[#F7F8FA] antialiased selection:bg-[#D4AF37]/30">
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background-color:#0F1012;color:#F7F8FA;font-family:system-ui,-apple-system,sans-serif;">
+        <div id="pinna-boot-title" style="font-size:24px;font-weight:700;letter-spacing:0.12em;color:#D4AF37;margin-bottom:6px;">
+          HOTEL PINNA · ሆቴል ፒና
+        </div>
+        <div style="font-size:13px;color:#A0A5B5;margin-bottom:14px;">
+          Loading menu… · ሜኑ በመክፈት ላይ…
+        </div>
+        <div id="pinna-boot-msg" style="display:none;max-width:420px;font-size:12px;font-family:monospace;background:rgba(159,45,45,0.2);border:1px solid rgba(229,138,138,0.35);padding:10px 14px;border-radius:10px;word-break:break-word;"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

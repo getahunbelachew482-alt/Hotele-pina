@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "HotelSettings": {
+      "title": "HotelSettings",
+      "description": "Global Hotel Pinna branding, tax, Wi-Fi, currency mode, and theme settings shared across all guest QR scans.",
+      "type": "object",
+      "properties": {
+        "nameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Hotel display name in English"
+        },
+        "nameAm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Hotel display name in Amharic"
+        },
+        "nameSid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Hotel display name in Sidamu Afoo"
+        },
+        "subtitleEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Subtitle in English"
+        },
+        "subtitleAm": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Subtitle in Amharic"
+        },
+        "subtitleSid": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Subtitle in Sidamu Afoo"
+        },
+        "locationEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Location in English"
+        },
+        "locationAm": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Location in Amharic"
+        },
+        "locationSid": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Location in Sidamu Afoo"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Public hotel reception phone"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "Hotel logo HTTPS URL or compressed image data URL"
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "Hero dining banner asset path or HTTPS URL"
+        },
+        "wifiNetwork": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Public guest Wi-Fi SSID"
+        },
+        "wifiPassword": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Public guest Wi-Fi password"
+        },
+        "vatRate": {
+          "type": "number",
+          "description": "VAT percentage between 0 and 100"
+        },
+        "pricesIncludeVat": {
+          "type": "boolean",
+          "description": "Whether listed prices include VAT"
+        },
+        "serviceChargeRate": {
+          "type": "number",
+          "description": "Service charge percentage between 0 and 100"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "pattern": "^[A-Z]{2,6}$",
+          "description": "Base currency ISO code (e.g. ETB)"
+        },
+        "exchangeRateMode": {
+          "type": "string",
+          "enum": ["auto", "manual"],
+          "description": "Auto live daily USD rate or GM manual override"
+        },
+        "manualUsdRate": {
+          "type": "number",
+          "description": "Custom ETB per 1 USD exchange rate when manual"
+        },
+        "accentColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex accent theme color"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who last updated settings"
+        }
+      },
+      "required": [
+        "nameEn",
+        "nameAm",
+        "nameSid",
+        "vatRate",
+        "pricesIncludeVat",
+        "serviceChargeRate",
+        "currency",
+        "exchangeRateMode",
+        "accentColor",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Ordered course category on the Hotel Pinna digital menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Category identifier matching document ID"
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Category name in English"
+        },
+        "nameAm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Category name in Amharic"
+        },
+        "nameSid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Category name in Sidamu Afoo"
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who last updated this category"
+        }
+      },
+      "required": ["id", "nameEn", "nameAm", "nameSid", "order", "updatedAt", "updatedBy"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Individual dish record on the Hotel Pinna digital menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Dish identifier matching document ID"
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent category ID referencing /categories/{categoryId}"
+        },
+        "subgroupEn": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional subgroup label in English"
+        },
+        "subgroupAm": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional subgroup label in Amharic"
+        },
+        "subgroupSid": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional subgroup label in Sidamu Afoo"
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Dish name in English"
+        },
+        "nameAm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Dish name in Amharic"
+        },
+        "nameSid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Dish name in Sidamu Afoo"
+        },
+        "descriptionEn": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Dish description in English"
+        },
+        "descriptionAm": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Dish description in Amharic"
+        },
+        "descriptionSid": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Dish description in Sidamu Afoo"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in base currency (ETB), 15% VAT inclusive"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 150000,
+          "description": "Local bundled path, HTTPS URL, or compressed image data URL"
+        },
+        "artworkTheme": {
+          "type": "string",
+          "enum": ["crimson", "emerald", "amber", "slate", "rose", "espresso"],
+          "description": "Fallback card color theme"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list (max 4) of dietary tags"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Availability flag"
+        },
+        "prepMinutes": {
+          "type": "number",
+          "description": "Optional preparation time in minutes"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Optional rating score (0-5)"
+        },
+        "calories": {
+          "type": "number",
+          "description": "Optional calorie count"
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who last updated this dish"
+        }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "nameEn",
+        "nameAm",
+        "nameSid",
+        "descriptionEn",
+        "descriptionAm",
+        "descriptionSid",
+        "price",
+        "tags",
+        "inStock",
+        "order",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted manager / staff RBAC record granting Firestore menu edit permissions.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Manager display name"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Role label (e.g. Super Admin, Head Chef)"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Google account email"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether admin privileges are currently enabled"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of Super Admin who granted access"
+        }
+      },
+      "required": ["uid", "displayName", "role", "email", "active", "createdAt", "grantedBy"]
+    }
+  },
+  "firestore": {
+    "/hotelSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/HotelSettings" },
+      "description": "Singleton settings document (/hotelSettings/main) for Hotel Pinna branding, tax, Wi-Fi, and FX rate override."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Publicly readable menu categories; writable only by verified admins."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Publicly readable Hotel Pinna dishes; writable only by verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Private RBAC registry of authorized admins; contains PII (email) and is strictly restricted to admins or self-read."
+    }
+  }
+}

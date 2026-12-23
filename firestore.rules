@@ -1,0 +1,323 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0 / Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable Hardened Global Helpers
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSuperAdmin() {
+      return isVerified()
+        && request.auth.token.email == 'getahunbelachew482@gmail.com';
+    }
+
+    function isActiveAdminDoc() {
+      return isVerified()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isActiveAdminDoc();
+    }
+
+    function isOptionalBoundedString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isBoundedTags(tags) {
+      return tags is list
+        && tags.size() <= 4
+        && tags.hasOnly(['vegan', 'spicy', 'chefs_special', 'beverage'])
+        && (tags.size() == 0 || tags[0] is string);
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints (NO existing() or diff() inside helpers)
+    // Exact maxLength & regex constants synced with firebase-blueprint.json
+    // ------------------------------------------------------------------
+    function isValidHotelSettings(data) {
+      return data.keys().hasAll([
+          'nameEn', 'nameAm', 'nameSid',
+          'vatRate', 'pricesIncludeVat', 'serviceChargeRate',
+          'currency', 'exchangeRateMode', 'accentColor',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'nameEn', 'nameAm', 'nameSid',
+          'subtitleEn', 'subtitleAm', 'subtitleSid',
+          'locationEn', 'locationAm', 'locationSid',
+          'phone', 'logoUrl', 'heroImageUrl',
+          'wifiNetwork', 'wifiPassword',
+          'vatRate', 'pricesIncludeVat', 'serviceChargeRate',
+          'currency', 'exchangeRateMode', 'manualUsdRate',
+          'accentColor', 'updatedAt', 'updatedBy'
+        ])
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 120
+        && data.nameAm is string && data.nameAm.size() >= 1 && data.nameAm.size() <= 120
+        && data.nameSid is string && data.nameSid.size() >= 1 && data.nameSid.size() <= 120
+        && isOptionalBoundedString(data, 'subtitleEn', 160)
+        && isOptionalBoundedString(data, 'subtitleAm', 160)
+        && isOptionalBoundedString(data, 'subtitleSid', 160)
+        && isOptionalBoundedString(data, 'locationEn', 160)
+        && isOptionalBoundedString(data, 'locationAm', 160)
+        && isOptionalBoundedString(data, 'locationSid', 160)
+        && isOptionalBoundedString(data, 'phone', 40)
+        && isOptionalBoundedString(data, 'logoUrl', 120000)
+        && isOptionalBoundedString(data, 'heroImageUrl', 120000)
+        && isOptionalBoundedString(data, 'wifiNetwork', 80)
+        && isOptionalBoundedString(data, 'wifiPassword', 80)
+        && data.vatRate is number && data.vatRate >= 0 && data.vatRate <= 100
+        && data.pricesIncludeVat is bool
+        && data.serviceChargeRate is number && data.serviceChargeRate >= 0 && data.serviceChargeRate <= 100
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10 && data.currency.matches('^[A-Z]{2,6}$')
+        && data.exchangeRateMode is string && data.exchangeRateMode in ['auto', 'manual']
+        && (!('manualUsdRate' in data) || (data.manualUsdRate is number && data.manualUsdRate > 1 && data.manualUsdRate <= 100000))
+        && data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMenuCategory(data, docId) {
+      return data.keys().hasAll([
+          'id', 'nameEn', 'nameAm', 'nameSid', 'order', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nameEn', 'nameAm', 'nameSid', 'order', 'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && isValidId(data.id) && data.id == docId
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 120
+        && data.nameAm is string && data.nameAm.size() >= 1 && data.nameAm.size() <= 120
+        && data.nameSid is string && data.nameSid.size() >= 1 && data.nameSid.size() <= 120
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMenuItem(data, docId) {
+      return data.keys().hasAll([
+          'id', 'categoryId',
+          'nameEn', 'nameAm', 'nameSid',
+          'descriptionEn', 'descriptionAm', 'descriptionSid',
+          'price', 'tags', 'inStock', 'order',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'categoryId',
+          'subgroupEn', 'subgroupAm', 'subgroupSid',
+          'nameEn', 'nameAm', 'nameSid',
+          'descriptionEn', 'descriptionAm', 'descriptionSid',
+          'price', 'imageUrl', 'artworkTheme',
+          'tags', 'inStock', 'prepMinutes', 'rating', 'calories', 'order',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && isValidId(data.id) && data.id == docId
+        && data.categoryId is string && isValidId(data.categoryId)
+        && isOptionalBoundedString(data, 'subgroupEn', 120)
+        && isOptionalBoundedString(data, 'subgroupAm', 120)
+        && isOptionalBoundedString(data, 'subgroupSid', 120)
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 160
+        && data.nameAm is string && data.nameAm.size() >= 1 && data.nameAm.size() <= 160
+        && data.nameSid is string && data.nameSid.size() >= 1 && data.nameSid.size() <= 160
+        && data.descriptionEn is string && data.descriptionEn.size() <= 600
+        && data.descriptionAm is string && data.descriptionAm.size() <= 600
+        && data.descriptionSid is string && data.descriptionSid.size() <= 600
+        && data.price is number && data.price >= 0 && data.price <= 1000000
+        && isOptionalBoundedString(data, 'imageUrl', 150000)
+        && (!('artworkTheme' in data) || (data.artworkTheme is string && data.artworkTheme in ['crimson', 'emerald', 'amber', 'slate', 'rose', 'espresso']))
+        && isBoundedTags(data.tags)
+        && data.inStock is bool
+        && (!('prepMinutes' in data) || (data.prepMinutes is number && data.prepMinutes >= 0 && data.prepMinutes <= 600))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('calories' in data) || (data.calories is number && data.calories >= 0 && data.calories <= 10000))
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminMember(data, docId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'role', 'email', 'active', 'createdAt', 'grantedBy'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'role', 'email', 'active', 'createdAt', 'grantedBy'
+        ])
+        && data.uid is string && isValidId(data.uid) && data.uid == docId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 60
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128 && data.grantedBy == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------
+    // 1. Hotel Settings (/hotelSettings/main)
+    //    Public non-PII menu branding/tax/Wi-Fi config; admin-only writes
+    // ------------------------------------------------------------------
+    match /hotelSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(settingId) && settingId == 'main'
+        && isValidHotelSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(settingId) && settingId == 'main'
+        && isValidHotelSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameAm', 'nameSid',
+          'subtitleEn', 'subtitleAm', 'subtitleSid',
+          'locationEn', 'locationAm', 'locationSid',
+          'phone', 'logoUrl', 'heroImageUrl',
+          'wifiNetwork', 'wifiPassword',
+          'vatRate', 'pricesIncludeVat', 'serviceChargeRate',
+          'currency', 'exchangeRateMode', 'manualUsdRate',
+          'accentColor', 'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(settingId) && settingId == 'main'
+        && isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // 2. Menu Categories (/categories/{categoryId})
+    //    Publicly readable non-PII course catalog; admin-only writes
+    //    Client list queries MUST include where('order', '>=', 0).
+    // ------------------------------------------------------------------
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if resource.data.order >= 0;
+
+      allow create: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidMenuCategory(incoming(), categoryId)
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(categoryId)
+        && isValidMenuCategory(incoming(), categoryId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameAm', 'nameSid', 'order', 'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(categoryId)
+        && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // 3. Menu Items (/menuItems/{itemId})
+    //    Publicly readable non-PII dishes; admin-only writes
+    //    Client list queries MUST include where('price', '>=', 0).
+    // ------------------------------------------------------------------
+    match /menuItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.price >= 0;
+
+      allow create: if isSignedIn()
+        && isValidId(itemId)
+        && isValidMenuItem(incoming(), itemId)
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/categories/$(incoming().categoryId))
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(itemId)
+        && isValidMenuItem(incoming(), itemId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && (
+          // Action: Quick Stock Toggle
+          incoming().diff(existing()).affectedKeys().hasOnly(['inStock', 'updatedAt', 'updatedBy'])
+          // Action: Full Dish Edit
+          || (
+            existsAfter(/databases/$(database)/documents/categories/$(incoming().categoryId))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'categoryId', 'subgroupEn', 'subgroupAm', 'subgroupSid',
+              'nameEn', 'nameAm', 'nameSid',
+              'descriptionEn', 'descriptionAm', 'descriptionSid',
+              'price', 'imageUrl', 'artworkTheme',
+              'tags', 'inStock', 'prepMinutes', 'rating', 'calories', 'order',
+              'updatedAt', 'updatedBy'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(itemId)
+        && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // 4. Authorized Admins RBAC Registry (/admins/{adminId})
+    //    Contains verified emails (PII). Strictly restricted!
+    // ------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isVerified()
+        && isValidId(adminId)
+        && (request.auth.uid == adminId || isAdmin());
+      allow list: if isVerified()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminMember(incoming(), adminId)
+        && incoming().createdAt == request.time
+        && isSuperAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminMember(incoming(), adminId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().grantedBy == existing().grantedBy
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'role', 'email', 'active'
+        ])
+        && isSuperAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(adminId)
+        && isSuperAdmin();
+    }
+  }
+}
