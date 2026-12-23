@@ -862,9 +862,6 @@ export default function App() {
                             <span className="text-[10px] font-medium opacity-80">
                               {pair.primaryUnit}
                             </span>
-                            <span className="block text-[9.5px] font-medium text-[#8C837A] dark:text-[#A0967F]">
-                              {pair.secondary}
-                            </span>
                           </p>
                         </div>
                       </button>

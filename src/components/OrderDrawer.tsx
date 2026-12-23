@@ -323,9 +323,6 @@ export function OrderDrawer({
                   <span className="block tabular-nums text-[var(--pinna-accent)]">
                     {grandTotalPair.primary} {grandTotalPair.primaryUnit}
                   </span>
-                  <span className="block text-[11px] font-medium tabular-nums text-[#787067] dark:text-[#A0967F]">
-                    {grandTotalPair.secondary}
-                  </span>
                 </div>
               </div>
             </div>

@@ -162,9 +162,6 @@ export function DarkDishCard({
               {pricePair.primaryUnit}
             </span>
           </div>
-          <p className="mt-0.5 text-[10px] font-medium text-[#8C837A] dark:text-[#A0967F]">
-            {pricePair.secondary}
-          </p>
         </div>
 
         {soldOut ? (

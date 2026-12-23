@@ -209,9 +209,6 @@ export function DishDetailSheet({
                 {linePair.primary}{' '}
                 <span className="text-xs font-semibold opacity-90">{linePair.primaryUnit}</span>
               </p>
-              <p className="text-[11px] font-medium tabular-nums text-[#787067] dark:text-[#A0967F]">
-                {linePair.secondary}
-              </p>
             </div>
 
             {soldOut ? (
